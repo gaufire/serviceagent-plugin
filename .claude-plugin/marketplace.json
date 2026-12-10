@@ -1,0 +1,16 @@
+{
+  "name": "serviceagent-marketplace",
+  "owner": {
+    "name": "ServiceAgent",
+    "url": "https://serviceagent.ai"
+  },
+  "plugins": [
+    {
+      "name": "serviceagent",
+      "source": "./",
+      "description": "Add AI chat widgets, booking calendars, 24/7 AI voice agents, knowledge base, CRM, and webhooks via ServiceAgent MCP 2026-07-28 + MCP Apps.",
+      "version": "1.5.0",
+      "category": "Customer Support & Communications"
+    }
+  ]
+}

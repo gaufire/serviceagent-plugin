@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.serviceagent/serviceagent-mcp",
+  "description": "AI chat widgets, booking calendars, 24/7 AI voice agents, CRM, and workflows via MCP 2026-07-28.",
+  "version": "1.5.0",
+  "websiteUrl": "https://serviceagent.ai",
+  "repository": {
+    "url": "https://github.com/gaufire/serviceagent-plugin",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://process.serviceagent.ai/v1/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@serviceagent/mcp",
+      "version": "1.4.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

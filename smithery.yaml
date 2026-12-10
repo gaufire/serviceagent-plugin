@@ -1,0 +1,14 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      serviceagentApiKey:
+        type: string
+        description: Optional ServiceAgent workspace API key (omit for zero-signup demo install + claim flow)
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', '@serviceagent/mcp'],
+      env: config.serviceagentApiKey ? { SERVICEAGENT_API_KEY: config.serviceagentApiKey } : {}
+    })

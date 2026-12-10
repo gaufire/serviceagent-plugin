@@ -1,0 +1,73 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "serviceagent",
+  "version": "1.5.0",
+  "description": "AI chat widgets, 24/7 AI voice agents, calendar booking, knowledge base, CRM, unified inbox, and workflow automation via hosted MCP 2026-07-28 + SEP-1865 MCP Apps.",
+  "author": {
+    "name": "ServiceAgent",
+    "url": "https://serviceagent.ai"
+  },
+  "homepage": "https://serviceagent.ai",
+  "repository": "https://github.com/gaufire/serviceagent-plugin",
+  "license": "MIT",
+  "keywords": [
+    "serviceagent",
+    "mcp",
+    "mcp-apps",
+    "poppy",
+    "ai-receptionist",
+    "voice-agent",
+    "chat-widget",
+    "booking-calendar",
+    "crm"
+  ],
+  "extensions": {
+    "ai.serviceagent": {
+      "mcpUrl": "https://process.serviceagent.ai/v1/mcp",
+      "mcpProtocolVersion": "2026-07-28",
+      "developerPackage": "@serviceagent/mcp",
+      "skills": [
+        "skills/ai-receptionist-widget",
+        "skills/booking-calendar-agent",
+        "skills/customer-support-voice-agent",
+        "skills/website-chat-and-kb-setup"
+      ],
+      "mcpApps": [
+        "ui://serviceagent/onboarding-wizard",
+        "ui://serviceagent/voice-agent-studio",
+        "ui://serviceagent/phone-routing",
+        "ui://serviceagent/widget-calendar-preview",
+        "ui://serviceagent/webhook-debugger"
+      ]
+    },
+    "com.openai": {
+      "interface": {
+        "displayName": "ServiceAgent",
+        "shortDescription": "AI receptionist, booking, voice agents & CRM",
+        "longDescription": "Connect a ServiceAgent workspace via OAuth 2.0 (CIMD + private_key_jwt or PKCE) to search CRM contacts, companies, and deals, check calendar availability, book appointments, manage follow-up tasks, review AI voice calls, inspect interactive MCP Apps previews, and trigger workspace workflows.",
+        "developerName": "ServiceAgent",
+        "category": "Business & Customer Support",
+        "capabilities": [
+          "Search and update CRM contacts, companies, deals, and tasks",
+          "Check real-time appointment availability and book calendar slots",
+          "Review AI voice call logs, readiness gates, and phone routing",
+          "Configure embeddable AI chat widgets, knowledge bases, and webhooks"
+        ],
+        "websiteURL": "https://serviceagent.ai",
+        "supportURL": "https://docs.serviceagent.ai",
+        "privacyPolicyURL": "https://os.serviceagent.ai/privacy",
+        "termsOfServiceURL": "https://os.serviceagent.ai/terms",
+        "defaultPrompt": [
+          "Search my ServiceAgent contacts and show open follow-up tasks.",
+          "Check available booking slots for tomorrow afternoon.",
+          "Review recent AI voice agent calls and summarize outcomes."
+        ],
+        "brandColor": "#4F46E5"
+      },
+      "review": {
+        "commerce": false,
+        "commerce_description": "This connector operates an existing ServiceAgent workspace and does not process checkout or payments inside chat."
+      }
+    }
+  }
+}

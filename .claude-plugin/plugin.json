@@ -1,0 +1,39 @@
+{
+  "name": "serviceagent",
+  "version": "1.5.0",
+  "description": "AI chat widgets, 24/7 AI voice agents, calendar booking, knowledge base, CRM, and webhooks via hosted MCP 2026-07-28 + SEP-1865 MCP Apps.",
+  "author": {
+    "name": "ServiceAgent",
+    "url": "https://serviceagent.ai"
+  },
+  "homepage": "https://serviceagent.ai",
+  "repository": "https://github.com/gaufire/serviceagent-plugin",
+  "license": "MIT",
+  "keywords": [
+    "serviceagent",
+    "ai-receptionist",
+    "voice-agent",
+    "chat-widget",
+    "booking-calendar",
+    "crm",
+    "mcp",
+    "mcp-apps",
+    "poppy"
+  ],
+  "mcpServers": {
+    "serviceagent": {
+      "type": "http",
+      "url": "https://process.serviceagent.ai/v1/mcp"
+    },
+    "serviceagent-dev": {
+      "command": "npx",
+      "args": ["-y", "@serviceagent/mcp"]
+    }
+  },
+  "skills": [
+    "./skills/ai-receptionist-widget",
+    "./skills/booking-calendar-agent",
+    "./skills/customer-support-voice-agent",
+    "./skills/website-chat-and-kb-setup"
+  ]
+}

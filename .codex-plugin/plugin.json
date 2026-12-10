@@ -1,0 +1,25 @@
+{
+  "name": "serviceagent",
+  "version": "1.5.0",
+  "description": "Connect ServiceAgent workspaces over Streamable HTTP MCP 2026-07-28 or scaffold chat widgets, calendar booking, voice agents, and webhooks with @serviceagent/mcp.",
+  "homepage": "https://serviceagent.ai",
+  "repository": "https://github.com/gaufire/serviceagent-plugin",
+  "license": "MIT",
+  "mcpServers": {
+    "serviceagent": {
+      "transport": "streamable-http",
+      "url": "https://process.serviceagent.ai/v1/mcp",
+      "auth": {
+        "type": "oauth2",
+        "authorizationServerMetadata": "https://process.serviceagent.ai/.well-known/oauth-authorization-server",
+        "protectedResourceMetadata": "https://process.serviceagent.ai/.well-known/oauth-protected-resource"
+      }
+    }
+  },
+  "skills": [
+    "skills/ai-receptionist-widget",
+    "skills/booking-calendar-agent",
+    "skills/customer-support-voice-agent",
+    "skills/website-chat-and-kb-setup"
+  ]
+}

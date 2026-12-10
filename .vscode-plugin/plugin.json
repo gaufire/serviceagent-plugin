@@ -1,0 +1,27 @@
+{
+  "name": "serviceagent",
+  "displayName": "ServiceAgent MCP & Agent Skills",
+  "version": "1.5.0",
+  "publisher": "serviceagent",
+  "description": "Hosted ServiceAgent MCP 2026-07-28 connector, SEP-1865 MCP Apps, and coding-agent skills for AI chat widgets, voice agents, booking calendars, and CRM.",
+  "homepage": "https://docs.serviceagent.ai",
+  "repository": "https://github.com/gaufire/serviceagent-plugin",
+  "license": "MIT",
+  "servers": {
+    "serviceagent": {
+      "type": "http",
+      "url": "https://process.serviceagent.ai/v1/mcp"
+    },
+    "serviceagent-dev": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@serviceagent/mcp"]
+    }
+  },
+  "skills": [
+    "skills/ai-receptionist-widget",
+    "skills/booking-calendar-agent",
+    "skills/customer-support-voice-agent",
+    "skills/website-chat-and-kb-setup"
+  ]
+}

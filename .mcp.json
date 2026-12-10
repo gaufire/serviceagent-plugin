@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "serviceagent": {
+      "type": "http",
+      "url": "https://process.serviceagent.ai/v1/mcp"
+    },
+    "serviceagent-dev": {
+      "command": "npx",
+      "args": ["-y", "@serviceagent/mcp"]
+    }
+  }
+}

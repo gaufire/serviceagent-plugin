@@ -1,24 +1,24 @@
 ---
 name: customer-support-voice-agent
-description: Create, dry-run, readiness-check, publish, and route phone numbers for 24/7 AI customer support and receptionist voice agents using safe staged verification.
+description: Prepare an AI receptionist, verify the spoken AI and recording disclosure, and place a confirmed business call through ServiceAgent.
 ---
 
-# Customer Support Voice Agent Lifecycle
+# Customer support voice agent
 
-Check which tools are connected before starting. The hosted connector provides workspace access. Developer setup tools from @serviceagent/mcp require a separate local installation. If a tool is unavailable, explain the manual step. Ask for confirmation before changing a workspace or running a setup command.
+Use only the ServiceAgent connector included in this plugin. Check the connected workspace and permissions. If a tool is missing, explain the manual steps in ServiceAgent. Get confirmation before changing anything.
 
-Use this skill when designing, testing, and publishing a 24/7 AI voice agent for inbound customer support or appointment booking, or connecting browser voice sessions.
+## Before a call
 
-## Safe Launch Sequence
+1. Review the agent in ServiceAgent. Confirm the correct business, escalation route and business hours. Draft concise responses to a typical support request and a request for a human. Keep private account information out of the greeting.
+2. In Actions → Recording & call data, set the spoken notice exactly as below, replacing Example Plumbing with the exact workspace name. Enable recording, remove greeting variants and have the owner review and publish the agent.
 
-1. **Create or update draft:** Call `create_voice_agent` (or `update_voice_agent_prompt`) with clear persona instructions, greeting, escalation rules, and minimal required tool scopes.
-2. **Rehearse in text first:** Run `dry_run_voice_agent` with realistic customer objections and edge cases. Remember dry-run tests LLM reasoning and tool selection, not live speech audio.
-3. **Run readiness gates:** Call `get_voice_agent_readiness` and resolve every blocking issue (including managed telephony workspace setup via `connect_voice_workspace` if missing).
-4. **Confirm before publishing:** Present the prompt summary and readiness pass status to the user, get explicit confirmation, then call `publish_voice_agent`.
-5. **Inspect before rebinding phone numbers:** Call `list_phone_numbers` first, display the current vs. new agent routing diff to the user, and confirm before calling `assign_phone_number_to_agent`.
+   > Hi, I'm an AI assistant calling on behalf of Example Plumbing. This call is being recorded and transcribed.
 
-## Browser vs. Telephony Endpoints
+3. Rehearse with synthetic examples. Confirm that the opening identifies the caller as AI on behalf of the business and announces recording and transcription before conversation. A text rehearsal cannot verify audio.
+4. Ask for explicit approval of the recipient, phone number, purpose and agent. Verify required prior consent and respect opt-outs and calling hours. A recording notice alone is not consent. If consent is uncertain, stop.
 
-- Browser voice sessions: `POST https://process.serviceagent.ai/v1/aiva/sessions` (JWT-authenticated) → connect to `/v1/aiva/realtime?token=...` and send `{ "type": "audio", "data": "<base64>" }`.
-- Telephony Media Streams (Twilio only): `wss://process.serviceagent.ai/v1/voice/stream`.
-- Never commit signed session tokens or WebSocket URLs to source control.
+## Placing an approved call
+
+Use `agents_start_call` only for the confirmed outbound call. Each call begins by identifying the AI on the user's behalf and notifying the recipient of recording and transcription. ServiceAgent blocks calls without the required published opening. If blocked, explain how to correct the disclosure. Never bypass that safeguard. End the call if the recipient declines.
+
+Use one stable idempotency key per call. Report acceptance as queued until the provider confirms the outcome. Check `calls_list` for the result before considering any retry. Never infer that a person answered from a queued request.

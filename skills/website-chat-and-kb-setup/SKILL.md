@@ -1,20 +1,19 @@
 ---
 name: website-chat-and-kb-setup
-description: Crawl website documentation into an AI support knowledge base, sync docs from CI with stable external IDs, audit knowledge gaps, and verify grounded answers.
+description: Guide a website knowledge import, identify gaps and check that support answers match approved sources.
 ---
 
 # Website Chat & Knowledge Base Grounding
 
-Check which tools are connected before starting. The hosted connector provides workspace access. Developer setup tools from @serviceagent/mcp require a separate local installation. If a tool is unavailable, explain the manual step. Ask for confirmation before changing a workspace or running a setup command.
+Use only the ServiceAgent connector included in this plugin. Check the connected workspace and permissions. If a tool is missing, explain the manual steps in ServiceAgent. Get confirmation before changing anything.
 
 Use this skill when grounding an AI chat or voice receptionist on real website docs, FAQs, pricing, and policies, and preventing hallucinated answers through gap audits.
 
-## Knowledge Ingestion & CI Sync
+## Verify the knowledge base
 
-1. **Website crawl import:** Call `configure_knowledge_base({ websiteUrl: "https://example.com/docs" })` to crawl and index public docs.
-2. **Search verification (read-only):** Call `configure_knowledge_base({ text: "What is your refund policy?" })` to test retrieval quality. Note: passing `text` searches existing knowledge and does **not** save or ingest new text.
-3. **Deterministic CI doc sync:** Use `upsert_knowledge_document({ externalId, title, content })` with a stable `externalId` (e.g., repo file path) so docs stay up to date on every push without creating duplicates.
-4. **Close real customer gaps:** Periodically run `list_knowledge_gaps` to surface unanswered visitor questions separated into static doc gaps, live tool gaps, and configuration issues.
+1. Ask the owner which public documentation pages are authoritative. In ServiceAgent, open the knowledge base and select the approved URLs for import. Exclude private or authenticated pages.
+2. Preview the answer to one concrete question, such as the refund window. Compare the answer to the source and check the citation. Test one question with no source and verify the agent offers a human handoff.
+3. Review unanswered questions with the owner. Separate missing documentation from questions needing live account data or an integration. Update the original source before reimporting it to avoid duplicates.
 
 ## Safety Rules
 

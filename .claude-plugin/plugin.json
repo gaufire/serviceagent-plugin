@@ -1,5 +1,6 @@
 {
   "name": "serviceagent",
+  "displayName": "ServiceAgent",
   "version": "1.5.0",
   "description": "Search ServiceAgent contacts, check availability, review calls and manage follow-ups. Includes four setup guides for chat, booking, voice and knowledge bases.",
   "author": {

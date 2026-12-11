@@ -1,14 +1,12 @@
 {
   "name": "serviceagent",
   "displayName": "ServiceAgent",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Search contacts, check availability, review call history and manage follow-ups. Each outbound call opens with an AI introduction on your business’s behalf and tells the recipient the call is recorded and transcribed. Calls without that notice are blocked.",
   "author": {
-    "name": "ServiceAgent",
-    "url": "https://serviceagent.ai"
+    "name": "ServiceAgent"
   },
   "homepage": "https://serviceagent.ai",
-  "repository": "https://github.com/gaufire/serviceagent-plugin",
   "license": "MIT",
   "keywords": [
     "serviceagent",
@@ -21,18 +19,10 @@
     "mcp-apps",
     "poppy"
   ],
-  "mcpServers": {
-    "serviceagent": {
-      "type": "http",
-      "url": "https://process.serviceagent.ai/v1/mcp"
-    }
-  },
   "skills": [
     "./skills/ai-receptionist-widget",
     "./skills/booking-calendar-agent",
     "./skills/customer-support-voice-agent",
     "./skills/website-chat-and-kb-setup"
-  ],
-  "privacyPolicyUrl": "https://os.serviceagent.ai/privacy",
-  "icon": "https://serviceagent.ai/site-v2/assets/SA-Logo-icon-color.svg"
+  ]
 }

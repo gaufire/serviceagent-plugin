@@ -1,27 +1,13 @@
 ---
 name: booking-calendar-agent
-description: Embed an appointment booking calendar and enable AI agents to check real-time slot availability and book idempotent appointments for service businesses.
+description: Find available appointments in ServiceAgent and confirm bookings without creating duplicates.
 ---
 
-# Booking Calendar & AI Scheduling Agent
+# Appointment scheduling
 
-Use only the ServiceAgent connector included in this plugin. Check the connected workspace and permissions. If a tool is missing, explain the manual steps in ServiceAgent. Get confirmation before changing anything.
+Use only the included ServiceAgent connector. Confirm the workspace, calendar, service, duration and time zone. If a required permission is missing, guide the user to the calendar in ServiceAgent.
 
-Use this skill when adding self-serve appointment scheduling to a website or enabling AI agents to inspect open time slots and book appointments safely without duplicate bookings.
-
-## Website Embed Setup
-
-1. Choose a calendar in ServiceAgent and copy its public booking key from its embed settings. Confirm the time zone.
-2. Render the booking component:
-   ```tsx
-   import { CalendarBooking } from '@serviceagent/react';
-   export function BookPage() {
-     return <CalendarBooking bookingKey={"YOUR_PUBLIC_BOOKING_KEY"} />;
-   }
-   ```
-
-## Scheduling
-
-1. Use `appointments_availability` or `calendar_get_slots` to find real openings. Give times in the calendar’s time zone and confirm the chosen slot.
-2. Check the calendar, service, customer and contact details with the user. Obtain explicit approval before using `booking_create`.
-3. Use one idempotency key per confirmed intent. Reuse the same key and payload on a safe retry. Reconcile uncertain results before retrying and only report success when the booking is confirmed.
+1. Check real openings with `appointments_availability` or `calendar_get_slots`. Present available times with the date and time zone. Never infer availability from business hours.
+2. Before booking, repeat the chosen time, calendar, service and customer details and ask for explicit approval. A request for availability alone never authorizes a booking.
+3. Recheck the slot. If it has gone, offer fresh options. If it is still open and the user approved the details, use the available booking action once.
+4. Keep one idempotency key per confirmed booking. If the result is uncertain, check for the appointment before retrying. Reuse the same key and details for the same intent. Report success only after receiving confirmation.

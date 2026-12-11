@@ -1,0 +1,37 @@
+{
+  "name": "serviceagent",
+  "version": "1.5.0",
+  "description": "Search ServiceAgent contacts, check availability, review calls and manage follow-ups. Includes four setup guides for chat, booking, voice and knowledge bases.",
+  "author": {
+    "name": "ServiceAgent",
+    "url": "https://serviceagent.ai"
+  },
+  "homepage": "https://serviceagent.ai",
+  "repository": "https://github.com/gaufire/serviceagent-plugin",
+  "license": "MIT",
+  "keywords": [
+    "serviceagent",
+    "ai-receptionist",
+    "voice-agent",
+    "chat-widget",
+    "booking-calendar",
+    "crm",
+    "mcp",
+    "mcp-apps",
+    "poppy"
+  ],
+  "mcpServers": {
+    "serviceagent": {
+      "type": "http",
+      "url": "https://process.serviceagent.ai/v1/mcp"
+    }
+  },
+  "skills": [
+    "./skills/ai-receptionist-widget",
+    "./skills/booking-calendar-agent",
+    "./skills/customer-support-voice-agent",
+    "./skills/website-chat-and-kb-setup"
+  ],
+  "privacyPolicyUrl": "https://os.serviceagent.ai/privacy",
+  "icon": "https://serviceagent.ai/site-v2/assets/SA-Logo-icon-color.svg"
+}

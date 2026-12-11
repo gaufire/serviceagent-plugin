@@ -1,0 +1,44 @@
+name: Validate & Publish Official MCP Registry
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish server.json to registry.modelcontextprotocol.io via GitHub OIDC
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  validate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate manifests, skills, submission packets, and live endpoints
+        run: python3 scripts/validate.py --live
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar -xz -C /usr/local/bin mcp-publisher
+          mcp-publisher validate server.json
+
+      - name: Publish to Official MCP Registry (manual dispatch)
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == 'true'
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher publish

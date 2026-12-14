@@ -9,6 +9,8 @@ Use this skill when designing, testing, and publishing a 24/7 AI voice agent for
 
 ## Safe Launch Sequence
 
+These examples target the separate developer package `@serviceagent/mcp@1.5.0`, not the hosted workspace catalog. Check prerequisites and the installed schemas first. Obtain authorization before any account changes or billable actions.
+
 1. **Create or update draft:** Call `create_voice_agent` (or `update_voice_agent_prompt`) with clear persona instructions, greeting, escalation rules, and minimal required tool scopes.
 2. **Rehearse in text first:** Run `dry_run_voice_agent` with realistic customer objections and edge cases. Remember dry-run tests LLM reasoning and tool selection, not live speech audio.
 3. **Run readiness gates:** Call `get_voice_agent_readiness` and resolve every blocking issue (including managed telephony workspace setup via `connect_voice_workspace` if missing).

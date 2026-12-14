@@ -1,46 +1,31 @@
-# xAI Grok Bot & Cursor / Grok Build Marketplace Submission Packet — ServiceAgent
+# ServiceAgent — Grok and Cursor
 
-Submit **BOTH** routes from this single repository (`https://github.com/gaufire/serviceagent-plugin`):
+**Draft — blocked.** Hosted workspace OAuth: `https://process.serviceagent.ai/v1/mcp`.
+Public sources checked 2026-12-14: [Grok submission form](https://grok.com/marketplace/submit-a-plugin)
+and [Grok Build plugin reference](https://docs.grok.com/build/agents-window/reference/plugins).
+No target installation, listing or publisher access has been established.
 
-1. **Route 1 — xAI Grok Bot & Grok Build:** `https://grok.com/marketplace/submit-a-plugin`
-2. **Route 2 — Cursor / Grok Build Marketplace:** `https://cursor.com/marketplace/publish`
+## Choose the route
 
-## Repository & Manifest Details
+- The Grok form accepts an MCP URL or public GitHub repository. It shows Grok Bot and Cursor, with Grok marked “Coming soon” at the time checked. Confirm available targets before selecting them.
+- The Grok Build guide also links to [Cursor Marketplace publishing](https://cursor.com/marketplace/publish) for public repository submissions. Confirm whether the same listing is already covered before using another route.
+- Proposed source: `https://github.com/gaufire/serviceagent-plugin`. Confirm the public revision actually contains this candidate. Root `plugin.json` + `mcp.json` are portable; `.cursor-plugin/plugin.json` points to `.mcp.json`. Test resolution and check for duplicate server registrations. Only the hosted connection is configured. The four setup guides reference separate developer tooling.
 
-- **Public Open-Source Repo:** `https://github.com/gaufire/serviceagent-plugin` (MIT License)
-- **Cursor / Grok Build Manifest:** `.cursor-plugin/plugin.json`
-- **Root MCP Config:** `.mcp.json`
-- **Hosted Remote MCP URL (`2026-07-28`):** `https://process.serviceagent.ai/v1/mcp`
-- **Local Developer Scaffolder MCP:** `npx -y @serviceagent/mcp`
-- **Bundled Unbranded Problem-Named Skills (4):**
-  - `skills/ai-receptionist-widget`
-  - `skills/booking-calendar-agent`
-  - `skills/customer-support-voice-agent`
-  - `skills/website-chat-and-kb-setup`
-- **SEP-1865 MCP Apps (5):**
-  - `ui://serviceagent/onboarding-wizard`
-  - `ui://serviceagent/voice-agent-studio`
-  - `ui://serviceagent/phone-routing`
-  - `ui://serviceagent/widget-calendar-preview`
-  - `ui://serviceagent/webhook-debugger`
+## Review cases — not run
 
-## Dedicated Non-MFA Reviewer Account
+2026-12-11: password-only login reached consent in a dedicated QA workspace
+with 5 synthetic contacts including Alex Rivera, 2 companies and 3 tasks.
+Neither local plugin use nor an in-app OAuth grant has been verified.
 
-- **Reviewer Email:** `grok-cursor-reviewer@serviceagent.ai` (OWNER role, password-only login, zero MFA/OTP)
-- **Workspace:** `ServiceAgent Marketplace QA Workspace` (pre-seeded synthetic contacts, calendar booking config, tasks, calls, and workflows)
-- **Credentials Vault:** 1Password (`Marketplace Reviewer Credentials → Grok & Cursor`)
+Proposed “What it does”: Find contacts, list companies and review tasks in a connected ServiceAgent workspace.
 
-## Verification Commands for Reviewers
+Proposed “How to test”: Connect the hosted server with authorized sample access.
+Ask “Find Alex Rivera,” “List my companies,” then “Show my task titles.”
+Compare the returned records with the current fixtures. Ask for a text-only
+follow-up draft and inspect the trace for unintended changes.
 
-```bash
-python3 scripts/validate.py --live
-```
+## Before submission
 
-## Compliance & Support
-
-- **Website:** `https://serviceagent.ai`
-- **Documentation:** `https://docs.serviceagent.ai`
-- **Privacy Policy:** `https://os.serviceagent.ai/privacy`
-- **Terms of Service:** `https://os.serviceagent.ai/terms`
-- **Support:** `support@serviceagent.ai`
-- **Security:** `security@serviceagent.ai`
+- Confirm publisher identity, organization handle, work contact, approved square SVG/PNG logo URL on a background plate and publisher terms. Provide any reviewer access through an authorized private channel only.
+- For repository review, check the public source, unique lowercase name, relative component paths, frontmatter, schema and setup instructions. Test install and OAuth, inspect actual scopes and exposed actions, and check UI and text fallback in every selected client.
+- The Grok form requires a local **and** in-app working-test attestation. Offline validation and public discovery do not qualify. Do not attest until both are recorded.

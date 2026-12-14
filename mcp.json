@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "serviceagent": {
+      "type": "streamable-http",
+      "url": "https://process.serviceagent.ai/v1/mcp"
+    }
+  }
+}

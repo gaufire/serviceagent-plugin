@@ -1,222 +1,174 @@
 #!/usr/bin/env python3
-"""
-Validate ServiceAgent multi-host plugin manifests, skills, submission packets,
-and (with --live) live MCP 2026-07-28 + Poppy 1.0 + OAuth CIMD endpoints.
-
-Zero external dependencies (Python 3.9+ stdlib only).
-"""
+"""Validate candidate inputs and optionally public metadata, never reviewer access."""
 import argparse
 import json
-import re
-import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Dict, List, Tuple
+
+from release_checks import AUTH, ISSUER, LOGO_URL, MCP_URL, READ_TOOLS, build_candidate, inspect_sources
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_MCP_URL = "https://process.serviceagent.ai/v1/mcp"
-EXPECTED_ISSUER = "https://process.serviceagent.ai"
-
-REQUIRED_MANIFESTS = [
-    ".claude-plugin/plugin.json",
-    ".claude-plugin/marketplace.json",
-    ".cursor-plugin/plugin.json",
-    ".codex-plugin/plugin.json",
-    ".vscode-plugin/plugin.json",
-    "plugin.json",
-    ".mcp.json",
-    "server.json",
-    "glama.json",
-]
-
-EXPECTED_SKILLS = [
-    "ai-receptionist-widget",
-    "booking-calendar-agent",
-    "customer-support-voice-agent",
-    "website-chat-and-kb-setup",
-]
-
-EXPECTED_SUBMISSIONS = [
-    "muse.md",
-    "gemini.md",
-    "claude.md",
-    "openai.md",
-    "grok-cursor.md",
-]
+APEX = "https://serviceagent.ai"
+RESOURCE = ISSUER + "/.well-known/oauth-protected-resource"
+AS_METADATA = ISSUER + "/.well-known/oauth-authorization-server"
+VERSION = "2026-07-28"
+UI = {
+    "appointments_availability": "widget-calendar-preview",
+    "booking_create": "widget-calendar-preview",
+    "calls_list": "voice-agent-studio",
+    "analytics_kpis": "onboarding-wizard",
+    "workflows_list": "webhook-debugger",
+}
 
 
-def http_req(
-    url: str,
-    method: str = "GET",
-    headers: Dict[str, str] | None = None,
-    body: bytes | None = None,
-    timeout: int = 10,
-) -> Tuple[int, Dict[str, str], str]:
-    req = urllib.request.Request(
-        url,
-        data=body,
-        headers={"User-Agent": "ServiceAgentPluginValidator/1.0", **(headers or {})},
-        method=method,
-    )
+def request(url, body=None, headers=None):
+    req = urllib.request.Request(url, data=body, headers=headers or {})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return (
-                resp.status,
-                {k.lower(): v for k, v in resp.headers.items()},
-                resp.read(200_000).decode("utf-8", errors="replace"),
-            )
-    except urllib.error.HTTPError as err:
-        return (
-            err.code,
-            {k.lower(): v for k, v in err.headers.items()} if err.headers else {},
-            err.read(50_000).decode("utf-8", errors="replace") if err.fp else "",
-        )
-    except Exception as exc:
-        return 0, {}, f"{type(exc).__name__}: {exc}"
+        with urllib.request.urlopen(req, timeout=10) as response:
+            return response.status, response.headers, response.read(200_000)
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.headers, b""
 
 
-def validate_offline() -> List[str]:
-    errors: List[str] = []
-
-    for rel in REQUIRED_MANIFESTS:
-        path = ROOT / rel
-        if not path.is_file():
-            errors.append(f"Missing manifest: {rel}")
-            continue
-        try:
-            doc = json.loads(path.read_text(encoding="utf-8"))
-        except Exception as exc:
-            errors.append(f"Invalid JSON in {rel}: {exc}")
-            continue
-        if not isinstance(doc, dict):
-            errors.append(f"Manifest {rel} must be a JSON object")
-            continue
-        if rel == "server.json":
-            desc = doc.get("description", "")
-            if not desc or len(desc) > 100:
-                errors.append(f"server.json description must be 1..100 chars (got {len(desc)})")
-            remotes = doc.get("remotes", [])
-            if not any(r.get("url") == EXPECTED_MCP_URL for r in remotes if isinstance(r, dict)):
-                errors.append(f"server.json missing remote URL {EXPECTED_MCP_URL}")
-
-    for slug in EXPECTED_SKILLS:
-        skill_path = ROOT / "skills" / slug / "SKILL.md"
-        if not skill_path.is_file():
-            errors.append(f"Missing skill: skills/{slug}/SKILL.md")
-            continue
-        text = skill_path.read_text(encoding="utf-8")
-        m = re.match(r"^---\n([\s\S]*?)\n---\n", text)
-        if not m:
-            errors.append(f"Skill {slug} missing YAML frontmatter")
-            continue
-        fm = m.group(1)
-        if f"name: {slug}" not in fm:
-            errors.append(f"Skill {slug} frontmatter name must match folder slug '{slug}'")
-        if "description:" not in fm:
-            errors.append(f"Skill {slug} missing frontmatter description")
-
-    for sub in EXPECTED_SUBMISSIONS:
-        sub_path = ROOT / "submissions" / sub
-        if not sub_path.is_file():
-            errors.append(f"Missing Tier 1 submission packet: submissions/{sub}")
-            continue
-        text = sub_path.read_text(encoding="utf-8")
-        if "https://process.serviceagent.ai/v1/mcp" not in text:
-            errors.append(f"Submission packet submissions/{sub} missing canonical MCP URL")
-        if re.search(r"sk_live_|sa_live_|password:\s*(?!<|\[|TBD|stored)[A-Za-z0-9!@#$%^&*]{8,}", text):
-            errors.append(f"Submission packet submissions/{sub} may contain a plaintext secret")
-
-    return errors
-
-
-def validate_live() -> List[str]:
-    errors: List[str] = []
-
-    st, _, body = http_req(f"{EXPECTED_ISSUER}/.well-known/oauth-authorization-server")
-    if st != 200:
-        errors.append(f"OAuth AS metadata HTTP {st}")
-    else:
-        oas = json.loads(body)
-        if not oas.get("client_id_metadata_document_supported"):
-            errors.append("OAuth AS metadata missing client_id_metadata_document_supported=true")
-        if "private_key_jwt" not in (oas.get("token_endpoint_auth_methods_supported") or []):
-            errors.append("OAuth AS metadata missing private_key_jwt")
-        algs = oas.get("token_endpoint_auth_signing_alg_values_supported") or []
-        if "ES256" not in algs or "PS384" not in algs:
-            errors.append(f"OAuth AS metadata missing ES256/PS384 signing algs: {algs}")
-        if "https://serviceagent.ai" not in (oas.get("protected_resources") or []):
-            errors.append("OAuth AS metadata protected_resources missing https://serviceagent.ai")
-
-    discover_body = json.dumps({
-        "jsonrpc": "2.0",
-        "id": "plugin-validate-1",
-        "method": "server/discover",
-        "params": {
-            "_meta": {
-                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-                "io.modelcontextprotocol/clientInfo": {"name": "serviceagent-plugin-validator", "version": "1.0"},
-                "io.modelcontextprotocol/clientCapabilities": {},
-            }
-        },
-    }).encode("utf-8")
-    mcp_headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json, text/event-stream",
-        "MCP-Protocol-Version": "2026-07-28",
-    }
-    st_d, _, body_d = http_req(EXPECTED_MCP_URL, method="POST", headers=mcp_headers, body=discover_body)
-    if st_d != 200:
-        errors.append(f"MCP 2026-07-28 server/discover returned HTTP {st_d}")
-    else:
-        doc = json.loads(body_d)
-        res = doc.get("result", {})
-        if res.get("resultType") != "complete" or "2026-07-28" not in (res.get("supportedVersions") or []):
-            errors.append(f"Unexpected server/discover payload: {res}")
-
-    st_i, hdrs_i, _ = http_req(
-        EXPECTED_MCP_URL,
-        method="POST",
-        headers={**mcp_headers, "Authorization": "Bearer plugin_validator_invalid_probe"},
-        body=discover_body,
+def check_issuer(data):
+    return (
+        data["issuer"] == ISSUER
+        and data["authorization_endpoint"] == AUTH["authorizationUrl"]
+        and data["token_endpoint"] == AUTH["tokenUrl"]
+        and {MCP_URL, APEX} <= set(data["protected_resources"])
+        and "S256" in data["code_challenge_methods_supported"]
+        and data["client_id_metadata_document_supported"] is True
+        and "private_key_jwt" in data["token_endpoint_auth_methods_supported"]
+        and {"ES256", "PS384"} <= set(data["token_endpoint_auth_signing_alg_values_supported"])
     )
-    www = hdrs_i.get("www-authenticate", "")
-    if st_i != 401 or 'error="invalid_token"' not in www or "resource_metadata=" not in www:
-        errors.append(f"Invalid bearer token challenge failed: HTTP {st_i}; WWW-Authenticate={www}")
 
-    st_card, _, body_card = http_req(f"{EXPECTED_ISSUER}/.well-known/mcp/server-card.json")
-    if st_card != 200:
-        errors.append(f"Server Card HTTP {st_card}")
-    else:
-        card = json.loads(body_card)
-        if card.get("protocolVersion") != "2026-07-28":
-            errors.append(f"Server Card protocolVersion is {card.get('protocolVersion')}, expected 2026-07-28")
 
+def check_resource(data, target):
+    return data["resource"] == target and ISSUER in data["authorization_servers"]
+
+
+def check_card(data):
+    auth = data["authentication"]
+    tools = {t["name"]: t for t in data["tools"]}
+    ui = {name: t.get("_meta", {}).get("ui", {}).get("resourceUri") for name, t in tools.items()}
+    return (
+        data["protocolVersion"] == VERSION and data["url"] == MCP_URL
+        and data["transport"] == "streamable-http" and auth["type"] == "oauth2"
+        and auth["protectedResourceMetadata"] == RESOURCE and auth["authorizationServerMetadata"] == AS_METADATA
+        and len(tools) == len(data["tools"]) == 12
+        and all(tools[name]["readOnlyHint"] is True for name in READ_TOOLS)
+        and {k: v for k, v in ui.items() if v} == {k: "ui://serviceagent/" + v for k, v in UI.items()}
+    )
+
+
+def check_poppy(data):
+    auth = data["auth"]
+    hints = auth["scope_hints"]
+    return (
+        data["protocol_version"] == "1.0" and auth["issuer"] == ISSUER
+        and any(api["type"] == "mcp" and api["url"] == MCP_URL for api in data["apis"])
+        and isinstance(auth["scopes"], dict) and bool(hints) and set(hints) == set(auth["scopes"])
+        and all(h["changes"] in ("none", "reversible", "irreversible")
+                and isinstance(h["personal_data"], bool) for h in hints.values())
+    )
+
+
+def check_discovery(data):
+    return (
+        data["jsonrpc"] == "2.0" and data["id"] == "plugin-validate-1" and "error" not in data
+        and data["result"]["resultType"] == "complete"
+        and VERSION in data["result"]["supportedVersions"]
+    )
+
+
+def validate_live():
+    errors = []
+    body = json.dumps({
+        "jsonrpc": "2.0", "id": "plugin-validate-1", "method": "server/discover",
+        "params": {"_meta": {
+            "io.modelcontextprotocol/protocolVersion": VERSION,
+            "io.modelcontextprotocol/clientInfo": {"name": "serviceagent-plugin-validator", "version": "1.0"},
+            "io.modelcontextprotocol/clientCapabilities": {},
+        }},
+    }).encode()
+    headers = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json",
+               "MCP-Protocol-Version": VERSION}
+    checks = [
+        ("issuer endpoints, CIMD, PKCE and signing metadata", AS_METADATA, check_issuer),
+        ("MCP resource metadata", RESOURCE, lambda d: check_resource(d, MCP_URL)),
+        ("apex resource metadata", APEX + "/.well-known/oauth-protected-resource", lambda d: check_resource(d, APEX)),
+        ("Poppy issuer, MCP reference and scope hints", APEX + "/.well-known/poppy.json", check_poppy),
+        ("server card: tool count, review reads and UI references", ISSUER + "/.well-known/mcp/server-card.json", check_card),
+        ("anonymous server/discover", MCP_URL, check_discovery),
+    ]
+    for label, url, check in checks:
+        try:
+            status, _, raw = request(url, body, headers) if url == MCP_URL else request(url)
+            if status != 200:
+                errors.append(f"{label}: HTTP {status}")
+            elif not check(json.loads(raw)):
+                errors.append(f"{label}: metadata mismatch")
+            else:
+                print(f"[PASS][public] {label}")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            errors.append(f"{label}: unavailable or invalid response ({type(exc).__name__})")
+    try:
+        status, response, _ = request(MCP_URL, body, {
+            **headers, "Authorization": "Bearer plugin_validator_invalid_probe",
+        })
+        challenge = response.get("WWW-Authenticate", "")
+        if (status != 401 or 'error="invalid_token"' not in challenge
+                or f'resource_metadata="{RESOURCE}"' not in challenge):
+            errors.append(f"synthetic invalid-token challenge mismatch (HTTP {status})")
+        else:
+            print("[PASS][public] synthetic invalid-token challenge")
+    except (OSError, ValueError, AttributeError) as exc:
+        errors.append(f"challenge unavailable ({type(exc).__name__})")
     return errors
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate ServiceAgent multi-host plugin repository.")
-    parser.add_argument("--live", action="store_true", help="Also probe live ServiceAgent MCP & OAuth endpoints.")
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", action="store_true", help="Check public discovery; no sign-in or tools.")
+    parser.add_argument("--openai-zip", type=Path, help="Create a new hosted-only draft ZIP outside the repo.")
+    parser.add_argument("--with-public-logo", action="store_true", help="Fetch and add the pinned publisher PNG.")
     args = parser.parse_args()
-
-    offline_errors = validate_offline()
-    if offline_errors:
-        for err in offline_errors:
-            print(f"[FAIL][offline] {err}")
+    if args.with_public_logo and not args.openai_zip:
+        parser.error("--with-public-logo requires --openai-zip")
+    errors, docs = inspect_sources(ROOT)
+    for error in errors:
+        print(f"[FAIL][offline] {error}")
+    if errors:
         return 1
-    print(f"[PASS][offline] {len(REQUIRED_MANIFESTS)} manifests, {len(EXPECTED_SKILLS)} skills, {len(EXPECTED_SUBMISSIONS)} submission packets validated.")
-
+    print("[PASS][offline] Selected manifest, skill, review-case and packet checks.")
     if args.live:
-        live_errors = validate_live()
-        if live_errors:
-            for err in live_errors:
-                print(f"[FAIL][live] {err}")
+        errors = validate_live()
+        for error in errors:
+            print(f"[FAIL][public] {error}")
+        if errors:
             return 1
-        print("[PASS][live] OAuth CIMD/private_key_jwt, MCP 2026-07-28 server/discover, RFC 6750 invalid_token, and Server Card verified live.")
-
+    else:
+        print("[SKIP] Public metadata (use --live).")
+    if args.openai_zip:
+        try:
+            logo = None
+            if args.with_public_logo:
+                status, _, logo = request(LOGO_URL)
+                if status != 200:
+                    print(f"[FAIL] Public logo HTTP {status}")
+                    return 1
+            digest = build_candidate(ROOT, args.openai_zip, docs, logo)
+        except ValueError as exc:
+            print(f"[FAIL] {exc}")
+            return 1
+        except OSError as exc:
+            print(f"[FAIL] Cannot create new external ZIP ({type(exc).__name__}).")
+            return 1
+        print(f"[DRAFT] {args.openai_zip} SHA256 {digest}")
+    print("[NOT VERIFIED] OAuth grant, tools, UI, client QA, portal access, assets, policies and approvals.")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

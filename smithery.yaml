@@ -5,10 +5,10 @@ startCommand:
     properties:
       serviceagentApiKey:
         type: string
-        description: Optional ServiceAgent workspace API key (omit for zero-signup demo install + claim flow)
+        description: Optional API key for developer tools; not a hosted workspace OAuth grant
   commandFunction: |-
     (config) => ({
       command: 'npx',
-      args: ['-y', '@serviceagent/mcp'],
+      args: ['-y', '@serviceagent/mcp@1.5.0'],
       env: config.serviceagentApiKey ? { SERVICEAGENT_API_KEY: config.serviceagentApiKey } : {}
     })

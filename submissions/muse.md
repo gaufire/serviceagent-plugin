@@ -1,43 +1,36 @@
-# Meta Muse Verified Connector Submission Packet — ServiceAgent
+# ServiceAgent — Muse connector
 
-- **Submission Portal:** `https://platform.muse.ai` (docs: `https://platform.muse.ai/docs`)
-- **Primary Domain:** `https://serviceagent.ai`
-- **Poppy 1.0 Discovery URL:** `https://serviceagent.ai/.well-known/poppy.json`
-- **Apex PRM (RFC 9728):** `https://serviceagent.ai/.well-known/oauth-protected-resource`
-- **OAuth 2.0 Issuer (RFC 8414):** `https://process.serviceagent.ai/.well-known/oauth-authorization-server`
-- **Hosted MCP Endpoint (Streamable HTTP, `2026-07-28`):** `https://process.serviceagent.ai/v1/mcp`
-- **OpenAPI 3.0 Spec:** `https://process.serviceagent.ai/openapi.json`
+**Draft — blocked.** Hosted workspace OAuth: `https://process.serviceagent.ai/v1/mcp`.
+[Muse Connector Platform](https://platform.muse.ai/) · [guidelines, especially sections 3 and 5](https://platform.muse.ai/docs)
+· [policies](https://platform.muse.ai/policies) (guidelines checked 2026-12-14).
+No intake access, verification or listing is established.
 
-## Poppy 1.0 Protocol Verification
+## Proposed scope
 
-- `protocol_version`: `"1.0"`
-- OAuth Client Authentication: OAuth CIMD (`client_id_metadata_document_supported: true`) + RFC 7523 `private_key_jwt` (`ES256` & `PS384`)
-- Direct Sign-In: Supports omitted `resource` at `/authorize`, issuing single-resource audience-bound tokens (`https://process.serviceagent.ai/v1/mcp` or `https://serviceagent.ai`) on exchange/refresh and returning `400 invalid_target` for unserved resources.
-- Scope Hints: All 44 scopes carry plain-language descriptions and explicit `scope_hints` (`changes: none|reversible|irreversible`, `personal_data: true|false`).
-- RFC 6750 Challenges: Invalid/wrong-audience Bearer tokens return `401` with `WWW-Authenticate: Bearer realm="mcp", error="invalid_token", resource_metadata="https://process.serviceagent.ai/.well-known/oauth-protected-resource"`.
-- Run before clicking Submit:
-  ```bash
-  node <poppy-kit>/validate/index.ts check https://serviceagent.ai --milestone foundation
-  node <poppy-kit>/validate/index.ts check https://serviceagent.ai --milestone interfaces
-  ```
+For service teams with an existing workspace, request contact, company and
+task information in one conversation instead of switching between CRM views.
+Confirm eligible plans, account restrictions, regions and the full authorized
+tool set before claiming coverage.
 
-## Dedicated Non-MFA Reviewer Account (Required for Ongoing Automated Checks)
+The [Poppy document](https://serviceagent.ai/.well-known/poppy.json),
+[resource metadata](https://serviceagent.ai/.well-known/oauth-protected-resource)
+and [authorization metadata](https://process.serviceagent.ai/.well-known/oauth-authorization-server)
+are discovery inputs, not proof of direct sign-in, token handling, protocol
+conformance or Muse acceptance.
 
-- **Workspace Name:** `ServiceAgent Marketplace QA Workspace` (pre-seeded with 10 synthetic contacts, 3 companies, 5 follow-up tasks, 1 booking calendar with open slots, and sample voice call logs)
-- **Reviewer Email:** `muse-reviewer@serviceagent.ai` (OWNER role, password-only login on `https://process.serviceagent.ai/authorize`, **zero SMS/email OTP, zero magic link, zero interactive MFA**)
-- **Password Storage:** Stored in ServiceAgent 1Password vault (`Marketplace Reviewer Credentials → Meta Muse`); paste into the private Meta Muse review form only — never commit to git.
-- **Liveness SLA:** Account stays active continuously for post-approval automated re-checks.
+## Review cases — not run
 
-## Data Processing & Compliance Contacts
+2026-12-11: password-only login reached consent in a dedicated QA workspace
+with 5 synthetic contacts including Alex Rivera, 2 companies and 3 tasks.
+Ongoing unattended access, permissions, completed OAuth and tool execution are unverified.
 
-- **Privacy Policy:** `https://os.serviceagent.ai/privacy`
-- **Terms of Service:** `https://os.serviceagent.ai/terms`
-- **Support Contact:** `support@serviceagent.ai`
-- **Security Contact:** `security@serviceagent.ai`
+Ask “Find Alex Rivera,” “List my companies” and “Show my task titles.”
+Compare names and titles against the current fixture. Request a text-only draft;
+check for unintended changes. These cases do not cover every advertised action.
 
-## Reviewer Test Prompts
+## Before submission
 
-1. *Read-only CRM lookup:* "Find the contact named Alex Rivera in my ServiceAgent workspace and list any open follow-up tasks." (`leads_search`, `tasks_list`)
-2. *Read-only calendar slots:* "Check open appointment slots for tomorrow afternoon." (`appointments_availability`)
-3. *Read-only call log review:* "Show my recent AI voice calls and summarize outcomes." (`calls_list`)
-4. *Confirmation-gated write:* "Create a follow-up task to send an estimate to Alex Rivera tomorrow morning." (`tasks_create` — confirms details before write)
+- Supply business verification, authority, brand assets, accepted terms, support and security contacts and a maintenance owner. Reconcile collection, purpose, protection, sharing, retention and deletion with actual practices and the [privacy policy](https://serviceagent.ai/privacy).
+- Document the environment, OAuth setup, scopes and each submitted tool's inputs, outputs, permissions, read/write and sensitive-write classification, effects, status handling, errors and rate limits. Confirm which actions are safe to expose. Provide no-charge testing instructions if transaction tools apply.
+- Prepare the requested demo and private access instructions. Muse requires a dedicated test account covering **every submitted tool and use case**, without SMS, email codes, magic links, interactive MFA or developer intervention. Establish ongoing ownership and rechecks throughout review and availability. The historical login is not this assurance.
+- Verify the authorized flow in Muse, including any UI, fallback and approval steps, before making attestations. Provide integration details only via the platform's secure intake.

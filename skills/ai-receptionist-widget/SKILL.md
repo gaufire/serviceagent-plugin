@@ -5,7 +5,7 @@ description: Add a 24/7 AI receptionist chat widget with instant lead capture, k
 
 # AI Receptionist Chat Widget Setup
 
-Use this skill when adding an AI receptionist or customer-support chat widget to a web application with zero-signup demo provisioning and production origin locking.
+Use this skill when adding an AI receptionist or customer-support chat widget to a web application. The MCP examples require the separate developer package `@serviceagent/mcp@1.5.0`, not the hosted workspace connection. Confirm provisioning and account changes with the user first.
 
 ## Fast Workflow
 
@@ -25,7 +25,7 @@ Use this skill when adding an AI receptionist or customer-support chat widget to
      <script>
        window.SAWidget = { config: { widgetKey: 'wid_xxxxx', apiUrl: 'https://process.serviceagent.ai' } };
      </script>
-     <script src="https://cdn.serviceagent.ai/widget.js" async></script>
+     <script src="https://process.serviceagent.ai/widget.js" async></script>
      ```
 3. **Claim the workspace & write `.env`:**
    - Call `claim_workspace({ installToken, email })` and persist `SERVICEAGENT_API_KEY` plus `NEXT_PUBLIC_SERVICEAGENT_WIDGET_KEY`.
